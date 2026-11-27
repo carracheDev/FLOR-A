@@ -1,26 +1,32 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", Times, serif;
-  --font-sans: "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Manrope", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
-  --color-raspberry: #C83E68;
-  --color-sage: #A8B99A;
-  --color-cream: #FFF8F1;
-  --color-burgundy: #542A3A;
-  --color-forest: #34483D;
+  --color-navy: #101C2C;
+  --color-orange: #FF7043;
+  --color-canvas: #F5F6F8;
+  --color-charcoal: #202733;
+  --color-muted: #8993A2;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #FFF8F1;
-    color: #34483D;
+    background-color: #F5F6F8;
+    color: #202733;
     scroll-behavior: smooth;
   }
 
-  h1, h2, h3, h4, .font-editorial {
-    font-family: var(--font-serif);
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href] {
+    cursor: pointer;
   }
 }
 

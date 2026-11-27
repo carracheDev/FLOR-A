@@ -1,107 +1,85 @@
-export type OccasionSlug =
-  | 'anniversaire'
-  | 'amour-romance'
-  | 'mariage'
-  | 'felicitations'
-  | 'deuil-compassion'
-  | 'juste-pour-faire-plaisir';
+export type VehicleCategory = 'Berline' | 'SUV' | '4x4' | 'Luxe' | 'Compacte';
+export type TransmissionType = 'Automatique' | 'Manuelle';
+export type FuelType = 'Essence' | 'Diesel' | 'Hybride';
+export type AvailabilityStatus =
+  | 'Disponible (démo)'
+  | 'Réservé (démo)'
+  | 'En entretien (démo)';
 
-export type BouquetSize = 'Classique' | 'Généreux' | 'Prestige';
+export type BookingStatus =
+  | 'En attente'
+  | 'Confirmée'
+  | 'En cours'
+  | 'Terminée'
+  | 'Refusée';
 
-export interface ProductSizeOption {
-  label: BouquetSize;
-  stemCount: string;
-  priceDelta: number;
+export type UserRole = 'client' | 'admin';
+
+export interface VehicleSpecs {
+  engine: string;
+  power: string;
+  consumption: string;
+  trunk: string;
+  airConditioning: string;
+  mileagePolicy: string;
+  depositAmount: number;
 }
 
-export interface Product {
+export interface Vehicle {
   id: string;
   slug: string;
+  brand: string;
+  model: string;
   name: string;
-  shortDescription: string;
-  description: string;
-  price: number;
-  previousPrice?: number;
-  tag?: string;
-  occasions: OccasionSlug[];
-  flowers: string[];
+  year: number;
+  category: VehicleCategory;
+  transmission: TransmissionType;
+  fuel: FuelType;
+  seats: number;
+  dailyPrice: number;
+  availabilityStatus: AvailabilityStatus;
+  popularityScore: number;
   images: string[];
-  sizes: ProductSizeOption[];
-  featured: boolean;
-  inStock: boolean;
-  customizableFlowers?: boolean;
-  deliveryNote: string;
+  description: string;
+  pickupLocationIds: string[];
+  plateDemo: string;
+  specs: VehicleSpecs;
+  includedServices: string[];
+  rentalConditions: string[];
 }
 
-export interface OccasionCategory {
+export interface RentalLocation {
   id: string;
-  slug: OccasionSlug;
+  city: string;
   name: string;
-  subtitle: string;
-  description: string;
-  image: string;
+  address: string;
+  hours: string;
+  phone: string;
   active: boolean;
 }
 
-export interface CartItem {
+export interface Booking {
   id: string;
-  productId: string;
-  name: string;
-  slug: string;
-  image: string;
-  size: string;
-  unitPrice: number;
-  quantity: number;
-  message?: string;
-  customDetails?: {
-    flowers: { name: string; quantity: number }[];
-    wrapping: string;
-    ribbon: string;
-  };
-}
-
-export type OrderStatus =
-  | 'En attente'
-  | 'En préparation'
-  | 'En livraison'
-  | 'Livrée'
-  | 'Annulée';
-
-export interface DeliveryDetails {
+  reference: string;
+  vehicleId: string;
+  customerId: string;
   customerName: string;
-  phone: string;
-  zoneId: string;
-  zoneLabel: string;
-  address: string;
-  deliveryDate: string;
-  preferredTime: string;
-  recipientName: string;
-  instructions?: string;
-}
-
-export interface Order {
-  id: string;
-  orderNumber: string;
+  customerEmail: string;
+  customerPhone: string;
+  pickupLocationId: string;
+  returnLocationId: string;
+  startDateTime: string;
+  endDateTime: string;
+  days: number;
+  dailyRate: number;
+  chauffeurIncluded: boolean;
+  chauffeurFee: number;
+  discountPercent: number;
+  discountAmount: number;
+  totalPrice: number;
+  status: BookingStatus;
+  notes: string;
   createdAt: string;
-  status: OrderStatus;
-  channel: 'Démonstration Web' | 'WhatsApp';
-  items: CartItem[];
-  subtotal: number;
-  deliveryFee: number;
-  discount: number;
-  total: number;
-  delivery: DeliveryDetails;
-  isDemo: boolean;
-}
-
-export interface CustomerAddress {
-  id: string;
-  label: string;
-  recipientName: string;
-  phone: string;
-  zoneId: string;
-  address: string;
-  isDefault: boolean;
 }
 
 export interface CustomerProfile {
@@ -110,67 +88,56 @@ export interface CustomerProfile {
   email: string;
   phone: string;
   city: string;
-  memberSince: string;
-  ordersCount: number;
-  totalSpentDemo: number;
+  company?: string;
+  driverLicenseNumber: string;
+  preferredLocationId: string;
+  createdAt: string;
 }
 
-export interface PromoCampaign {
+export interface AppNotification {
   id: string;
-  code: string;
   title: string;
-  description: string;
-  discountPercent: number;
-  active: boolean;
-  validUntil: string;
+  message: string;
+  date: string;
+  read: boolean;
+  category: 'reservation' | 'offre' | 'compte';
 }
 
-export interface CustomFlowerOption {
-  id: string;
-  name: string;
-  origin: string;
-  pricePerStem: number;
-  colorHex: string;
-  note: string;
-}
-
-export interface CustomWrappingOption {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  swatchHex: string;
-}
-
-export interface CustomRibbonOption {
-  id: string;
-  name: string;
-  colorHex: string;
-}
-
-export interface DeliveryZone {
-  id: string;
-  label: string;
-  fee: number;
-  eta: string;
+export interface PricingSettings {
+  weekendDiscountPercent: number;
+  longTermDiscountPercent: number;
+  longTermMinDays: number;
+  chauffeurDailyRate: number;
+  insuranceFeeIncluded: boolean;
 }
 
 export interface DemoTestimonial {
   id: string;
-  author: string;
+  name: string;
+  role: string;
+  organization: string;
   city: string;
-  occasion: string;
+  vehicleUsed: string;
   quote: string;
-  label: string;
 }
 
-export interface AdminCustomerRecord {
+export interface SearchCriteria {
+  pickupLocationId: string;
+  startDateTime: string;
+  endDateTime: string;
+  category: VehicleCategory | 'Toutes';
+}
+
+export interface ToastMessage {
   id: string;
+  text: string;
+  tone: 'success' | 'info' | 'error';
+}
+
+export interface AuthSession {
+  isAuthenticated: boolean;
+  role: UserRole;
+  userId: string;
   name: string;
   email: string;
-  phone: string;
-  city: string;
-  ordersCount: number;
-  totalSpent: number;
-  lastOrderDate: string;
 }

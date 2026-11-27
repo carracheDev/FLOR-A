@@ -1,85 +1,67 @@
-import { CartItem, DeliveryDetails } from '../types';
-
 export function formatFCFA(amount: number): string {
   const rounded = Math.round(amount);
-  const formatted = new Intl.NumberFormat('fr-FR').format(rounded);
+  const formatted = rounded
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   return `${formatted} FCFA`;
 }
 
-export function formatDateFr(isoOrDate: string): string {
-  const date = new Date(isoOrDate);
-  if (Number.isNaN(date.getTime())) {
-    return isoOrDate;
-  }
+export function formatDateTimeFr(isoString: string): string {
+  if (!isoString) return '—';
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return isoString;
   return new Intl.DateTimeFormat('fr-FR', {
-    day: 'numeric',
-    month: 'long',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date);
+}
+
+export function formatDateShortFr(isoString: string): string {
+  if (!isoString) return '—';
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return isoString;
+  return new Intl.DateTimeFormat('fr-FR', {
+    day: '2-digit',
+    month: 'short',
     year: 'numeric',
   }).format(date);
 }
 
-export function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '');
+export function calculateRentalDays(startIso: string, endIso: string): number {
+  const start = new Date(startIso);
+  const end = new Date(endIso);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return 0;
+  const diffMs = end.getTime() - start.getTime();
+  if (diffMs <= 0) return 0;
+  return Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
 }
 
-export function buildWhatsAppOrderText(params: {
-  orderNumber: string;
-  items: CartItem[];
-  subtotal: number;
-  deliveryFee: number;
-  discount: number;
-  total: number;
-  delivery: DeliveryDetails;
-}): string {
-  const lines: string[] = [
-    `Bonjour FLORÉA,`,
-    `Je souhaite soumettre cette demande de commande (Démonstration ${params.orderNumber}) :`,
-    ``,
-    `ARTICLES :`,
-  ];
+export function isWeekendRental(startIso: string, days: number): boolean {
+  const start = new Date(startIso);
+  if (Number.isNaN(start.getTime())) return false;
+  const day = start.getDay(); // 5 = Friday, 6 = Saturday, 0 = Sunday
+  return (day === 5 || day === 6) && days >= 2 && days <= 3;
+}
 
-  params.items.forEach((item, idx) => {
-    lines.push(
-      `${idx + 1}. ${item.name} (${item.size}) x${item.quantity} — ${formatFCFA(item.unitPrice * item.quantity)}`
-    );
-    if (item.customDetails) {
-      const stems = item.customDetails.flowers
-        .map((f) => `${f.quantity} ${f.name}`)
-        .join(', ');
-      lines.push(
-        `   Composition : ${stems} · Papier : ${item.customDetails.wrapping} · Ruban : ${item.customDetails.ribbon}`
-      );
-    }
-    if (item.message) {
-      lines.push(`   Mot : "${item.message}"`);
-    }
-  });
+export function getDefaultDateRange(): { startDateTime: string; endDateTime: string } {
+  const start = new Date();
+  start.setDate(start.getDate() + 2);
+  start.setHours(9, 0, 0, 0);
 
-  lines.push(``);
-  lines.push(`Sous-total : ${formatFCFA(params.subtotal)}`);
-  lines.push(
-    `Livraison (${params.delivery.zoneLabel}) : ${
-      params.deliveryFee === 0 ? 'Offerte' : formatFCFA(params.deliveryFee)
-    }`
-  );
-  if (params.discount > 0) {
-    lines.push(`Remise promotionnelle : -${formatFCFA(params.discount)}`);
-  }
-  lines.push(`TOTAL ESTIMÉ : ${formatFCFA(params.total)}`);
-  lines.push(``);
-  lines.push(`LIVRAISON :`);
-  lines.push(`Client : ${params.delivery.customerName} (${params.delivery.phone})`);
-  lines.push(`Destinataire : ${params.delivery.recipientName}`);
-  lines.push(`Adresse : ${params.delivery.address}`);
-  lines.push(`Date souhaitée : ${params.delivery.deliveryDate} (${params.delivery.preferredTime})`);
-  if (params.delivery.instructions) {
-    lines.push(`Instructions : ${params.delivery.instructions}`);
-  }
+  const end = new Date(start);
+  end.setDate(end.getDate() + 3);
+  end.setHours(18, 0, 0, 0);
 
-  return lines.join('\n');
+  const toLocalInput = (d: Date) => {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
+  return {
+    startDateTime: toLocalInput(start),
+    endDateTime: toLocalInput(end),
+  };
 }
